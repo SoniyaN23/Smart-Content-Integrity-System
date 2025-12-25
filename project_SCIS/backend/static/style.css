@@ -1,0 +1,58 @@
+/*
+ * ---------------------------------------
+ * Custom CSS for Smart Content Integrity
+ * ---------------------------------------
+ */
+
+/* 1. Navbar Link Enhancement (simplified) */
+.nav-link {
+    @apply font-medium px-3 py-2 rounded-lg transition;
+}
+
+/* 2. Primary Button Style for Dark Theme */
+.btn-primary-dark {
+    @apply bg-indigo-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-indigo-500 transition shadow-lg;
+    box-shadow: 0 0 5px rgba(99, 102, 241, 0.3); /* Subtle accent shadow */
+}
+
+/* 3. Global Modal/Pop-up Styles (kept the same structure) */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8); /* Darker overlay */
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Modal Content Box */
+.modal-content {
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+    width: 90%;
+    max-width: 500px;
+    animation: fadeIn 0.3s ease-out; 
+    position: relative;
+}
+
+/* Close Button */
+.modal-close {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+.modal-close:hover {
+    color: #f87171; /* Red 400 */
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}

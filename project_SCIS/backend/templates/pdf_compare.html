@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Comparison — Smart Content Integrity System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Main shared styles -->
+    <link rel="stylesheet" href="static/style.css">
+
+    <style>
+        /* Page background & layout */
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0d1b43;
+            color: #1f2933;
+        }
+
+        .page-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Workspace layout (Layout 3 – full-screen) */
+        .workspace {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.05fr 1.4fr;
+            gap: 32px;
+            padding: 32px 7%;
+            box-sizing: border-box;
+        }
+
+        /* Left info panel */
+        .panel-info {
+            background: #021640;
+            border-radius: 12px;
+            border: 1px solid #e0e4ec;
+            padding: 24px 24px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .panel-info-header {
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0 0 6px;
+            color: #ebedf0;
+        }
+
+        .panel-subtitle {
+            margin: 0;
+            font-size: 14px;
+            color: #f6f7f9;
+        }
+
+        .steps-list {
+            margin: 16px 0 8px;
+            padding-left: 20px;
+            font-size: 14px;
+            color: #f0f1f2;
+        }
+
+        .steps-list li {
+            margin-bottom: 6px;
+        }
+
+        .meta-box {
+            margin-top: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #9daed0;
+            border: 1px solid #e2e6f0;
+            font-size: 13px;
+            color: #0a0a0a;
+        }
+
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: #6e9be4;
+            color: #1d4ed8;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+
+        /* Right upload / form panel */
+        .panel-form {
+            background: #021640;
+            border-radius: 12px;
+            border: 1px solid #02214b;
+            padding: 26px 26px 22px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+        }
+
+        .panel-form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+
+        .form-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #ecedef;
+        }
+
+        .form-caption {
+            font-size: 13px;
+            color: #ebebed;
+        }
+
+        .field-block {
+            margin-top: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #f6f7f9;
+            margin-bottom: 6px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #f1f1f3;
+            margin-top: 2px;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 13px;
+            margin-top: 3px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #4673b7;
+            font-size: 13px;
+            cursor: pointer;
+            box-sizing: border-box;
+        }
+
+        input[type="file"]:hover {
+            background: #f3f4f6;
+        }
+
+        .actions-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-primary {
+            flex: 1;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            background-color: #1d4ed8;
+            color: #ffffff;
+            transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #1b3fb3;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            padding: 10px 16px;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+
+        #loader {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #374151;
+            display: none;
+        }
+
+        .loader-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            margin-left: 4px;
+            border-radius: 999px;
+            background: #1d4ed8;
+            animation: pulse 0.9s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.3; transform: scale(0.9); }
+            to   { opacity: 1;   transform: scale(1.15); }
+        }
+
+        /* Mobile / tablet responsiveness */
+        @media (max-width: 980px) {
+            .workspace {
+                grid-template-columns: 1fr;
+                padding: 20px 16px 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="page-wrapper">
+
+ 
+
+    <!-- Full-screen workspace -->
+    <main class="workspace">
+
+        <!-- LEFT: Information / instructions panel -->
+        <section class="panel-info">
+            <div>
+                <div class="panel-info-header">
+                    <h1 class="panel-title">PDF Similarity – One to Many</h1>
+                    <p class="panel-subtitle">
+                        Compare a main reference document against multiple submissions and review similarity scores
+                        in a Turnitin-style report view.
+                    </p>
+                </div>
+
+                <div>
+                    <span class="tag">Mode: PDF → PDF</span>
+                    <span class="tag">One-to-many</span>
+                </div>
+
+                <ul class="steps-list">
+                    <li>Select the <strong>Main PDF</strong> (reference / original).</li>
+                    <li>Select one or more <strong>Comparison PDFs</strong> (submissions).</li>
+                    <li>Run the check to view similarity scores and highlighted overlaps.</li>
+                </ul>
+            </div>
+
+            <div class="meta-box">
+                <strong>Note:</strong> The detailed similarity breakdown, highlighted sentences,
+                and downloadable report will be shown on the <em>PDF Result</em> page after analysis.
+            </div>
+        </section>
+
+        <!-- RIGHT: Upload / form panel -->
+        <section class="panel-form">
+            <div class="panel-form-header">
+                <div>
+                    <div class="form-title">Upload documents</div>
+                    <div class="form-caption">Files are processed locally on your server for this academic demo.</div>
+                </div>
+            </div>
+
+            <form id="pdfForm">
+                <div class="field-block">
+                    <label for="mainPdf">Main PDF (reference)</label>
+                    <input type="file" id="mainPdf" accept="application/pdf" required>
+                    <div class="hint">Example: textbook chapter, original research manuscript, model solution.</div>
+                </div>
+
+                <div class="field-block">
+                    <label for="otherPdfs">Comparison PDFs (one or more)</label>
+                    <input type="file" id="otherPdfs" accept="application/pdf" multiple required>
+                    <div class="hint">Upload multiple student submissions or related documents to compare.</div>
+                </div>
+
+                <div class="actions-row">
+                    <button type="button" class="btn-secondary" onclick="window.location.href='/'">
+                        ← Back to dashboard
+                    </button>
+
+                    <button type="submit" class="btn-primary">
+                        🔍 Run Comparison
+                    </button>
+                </div>
+
+                <div id="loader">
+                    Running PDF similarity analysis<span class="loader-dot"></span>
+                </div>
+            </form>
+        </section>
+
+    </main>
+</div>
+
+<script>
+document.getElementById("pdfForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const main = document.getElementById("mainPdf").files[0];
+    const others = document.getElementById("otherPdfs").files;
+
+    if (!main || others.length === 0) {
+        alert("Please select a main PDF and at least one comparison PDF.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("main_pdf", main);
+    for (let f of others) {
+        formData.append("pdf_files", f);
+    }
+
+    const loader = document.getElementById("loader");
+    loader.style.display = "block";
+
+    try {
+        const res = await fetch("http://127.0.0.1:5000/api/check_pdf", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await res.json();
+        loader.style.display = "none";
+
+        // Store result for the result page to read
+        localStorage.setItem("pdf_result", JSON.stringify(data));
+
+        // Redirect to PDF result view page
+        window.location.href = "/result_pdf.html";
+
+    } catch (err) {
+        console.error(err);
+        loader.style.display = "none";
+        alert("An error occurred while processing the PDFs. Please try again.");
+    }
+});
+</script>
+
+</body>
+</html>

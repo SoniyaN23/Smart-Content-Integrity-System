@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto py-10 space-y-8">
+
+    <h1 class="text-3xl font-bold text-yellow-400 flex items-center gap-2">
+        <i class="fas fa-fingerprint"></i> Code Similarity Report
+    </h1>
+
+    <div class="bg-gray-800 shadow-xl rounded-xl p-6 border-t-4 border-yellow-500">
+        <h2 class="text-lg font-semibold text-gray-300 mb-2">Similarity Score</h2>
+        <div class="text-4xl font-bold text-yellow-400" id="similarityScore">0%</div>
+    </div>
+
+    <div class="bg-gray-800 shadow-xl rounded-xl p-6 border-t-4 border-indigo-600">
+        <h2 class="text-lg font-semibold text-gray-300 mb-3">Possible Source Websites</h2>
+        <ul id="sourcesList" class="space-y-1 text-indigo-400"></ul>
+        <p id="noSources" class="text-gray-500">No matching sources found.</p>
+    </div>
+
+    <div class="bg-gray-800 shadow-xl rounded-xl p-6 border-t-4 border-red-500">
+        <h2 class="text-lg font-semibold text-gray-300 mb-3">Matched Code Blocks</h2>
+        <div id="codeBlocks" class="space-y-3"></div>
+        <p id="noBlocks" class="text-gray-500">No matched code blocks detected.</p>
+    </div>
+
+    <div class="flex gap-4 justify-end">
+        <button onclick="window.location.href='/code_check.html'" class="px-5 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition shadow-lg shadow-indigo-900/50">
+            ← New Code Comparison
+        </button>
+        <button onclick="window.location.href='/'" class="px-5 py-2 bg-gray-700 text-gray-300 rounded-lg hover:bg-gray-600 transition shadow-md">
+            ⬅ Back to Home
+        </button>
+    </div>
+
+</div>
+
+<script>
+// FIX: Using sessionStorage for consistency and the correct key 'code_result'
+const data = JSON.parse(sessionStorage.getItem("code_result") || "{}");
+
+// Similarity Score
+document.getElementById("similarityScore").textContent = (data.similarity || 0) + "%";
+
+// Populate Sources
+const sourcesList = document.getElementById("sourcesList");
+const noSources = document.getElementById("noSources");
+
+if(data.github_sources && data.github_sources.length){
+    noSources.style.display = "none";
+    sourcesList.innerHTML = "";
+    data.github_sources.forEach(src => {
+        const li = document.createElement("li");
+        li.innerHTML = `<a href="${src}" target="_blank" class="hover:underline text-indigo-400">${src}</a>`;
+        sourcesList.appendChild(li);
+    });
+} else {
+    noSources.style.display = "block";
+    sourcesList.innerHTML = "";
+}
+
+// Populate Matched Code Blocks
+const codeBlocks = document.getElementById("codeBlocks");
+const noBlocks = document.getElementById("noBlocks");
+
+if(data.matched_blocks && data.matched_blocks.length){
+    noBlocks.style.display = "none";
+    codeBlocks.innerHTML = "";
+    data.matched_blocks.forEach(block => {
+        const div = document.createElement("div");
+        div.className = "bg-red-900 border-l-4 border-red-400 p-3 rounded font-mono whitespace-pre-wrap text-sm text-red-100";
+        div.textContent = block;
+        codeBlocks.appendChild(div);
+    });
+} else {
+    noBlocks.style.display = "block";
+    codeBlocks.innerHTML = "";
+}
+
+// Clean up session data
+sessionStorage.removeItem("code_result");
+</script>
+
+{% endblock %}

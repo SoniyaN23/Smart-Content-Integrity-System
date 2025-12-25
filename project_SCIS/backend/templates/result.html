@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto py-10 space-y-10">
+
+    <h1 class="text-4xl font-bold text-indigo-400 flex items-center gap-3"><i class="fas fa-clipboard-check"></i> Text Analysis Report</h1>
+
+    <div class="grid md:grid-cols-2 gap-8">
+
+        <div class="bg-gray-800 shadow-xl rounded-xl p-8 text-center border-t-4 border-indigo-600 transform hover:scale-[1.02] transition">
+            <h2 class="text-xl font-semibold mb-4 text-gray-300 flex items-center justify-center gap-2"><i class="fas fa-percent text-indigo-500"></i> Overall Similarity</h2>
+            <div id="similarityValue" class="text-6xl font-extrabold text-indigo-400 transition duration-500">0%</div>
+            <p class="mt-2 text-gray-500">Based on matches against available web sources.</p>
+        </div>
+
+        <div class="bg-gray-800 shadow-xl rounded-xl p-8 border-t-4 border-green-600 transform hover:scale-[1.02] transition">
+            <h2 class="text-xl font-semibold mb-4 text-center text-gray-300 flex items-center justify-center gap-2"><i class="fas fa-robot text-green-500"></i> AI vs Human Content</h2>
+            <canvas id="donutChart" class="mx-auto" style="max-height: 200px;"></canvas>
+            <div class="flex justify-center gap-6 mt-4 font-medium text-gray-300">
+                <span class="flex items-center gap-2 text-red-400"><span class="w-3 h-3 bg-red-500 rounded-full"></span>AI-generated</span>
+                <span class="flex items-center gap-2 text-green-400"><span class="w-3 h-3 bg-green-500 rounded-full"></span>Human-written</span>
+            </div>
+        </div>
+
+    </div>
+    
+    <div class="bg-gray-800 shadow-lg rounded-xl p-6 border-t-4 border-yellow-500">
+        <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-gray-300"><i class="fas fa-link text-yellow-500"></i> Matched Sources</h2>
+        <div id="sourcesList" class="space-y-3 text-gray-300">
+            <p class="text-gray-500">No sources detected.</p>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 shadow-lg rounded-xl p-6 border-t-4 border-pink-500">
+        <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-gray-300"><i class="fas fa-quote-left text-pink-500"></i> Matching Text Snippets</h2>
+        <div id="snippetsList" class="space-y-3 text-gray-300">
+            <p class="text-gray-500">No matching snippets detected.</p>
+        </div>
+    </div>
+
+    <div class="bg-gray-800 shadow-lg rounded-xl p-6 border-t-4 border-indigo-700">
+        <h2 class="text-xl font-semibold mb-4 flex items-center gap-2 text-gray-300"><i class="fas fa-lightbulb text-indigo-500"></i> Suggestions</h2>
+        <ul id="suggestionsList" class="list-disc pl-5 text-gray-300 space-y-2">
+            <li>No suggestions available.</li>
+        </ul>
+    </div>
+
+    <div class="flex gap-4 justify-end">
+        <button onclick="window.location.href='/text_check.html'" class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-500 transition shadow-lg shadow-indigo-900/50"><i class="fas fa-arrow-left"></i> New Check</button>
+        <button id="downloadReport" class="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-500 transition shadow-lg shadow-green-900/50"><i class="fas fa-download"></i> Download Report</button>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // FIX: Using sessionStorage for consistency and ensuring data is parsed correctly.
+    const data = JSON.parse(sessionStorage.getItem("scanResult") || "{}");
+
+    // 1. Similarity
+    const simValueEl = document.getElementById("similarityValue");
+    const similarity = data.similarity || 0;
+    simValueEl.innerText = similarity + "%";
+
+    if (similarity >= 50) {
+        simValueEl.classList.add("text-red-400");
+        simValueEl.classList.remove("text-indigo-400");
+    } else {
+        simValueEl.classList.add("text-indigo-400");
+        simValueEl.classList.remove("text-red-400");
+    }
+
+    // 2. Sources
+    const sourcesListEl = document.getElementById("sourcesList");
+    if(data.sources && data.sources.length){
+        sourcesListEl.innerHTML = data.sources.map(s => `
+            <div class="p-3 bg-gray-900 rounded-lg border-l-4 border-yellow-400">
+                <a href="${s.url}" target="_blank" class="text-indigo-400 hover:underline font-medium block">${s.title || s.url}</a>
+                <p class="text-sm text-gray-400">${s.excerpt ? s.excerpt.substring(0, 100) + '...' : ''}</p>
+            </div>
+        `).join("");
+    } else {
+        sourcesListEl.innerHTML = "<p class='text-gray-500'>No sources detected.</p>";
+    }
+
+    // 3. Snippets
+    const snippetsListEl = document.getElementById("snippetsList");
+    if(data.snippets && data.snippets.length){
+        snippetsListEl.innerHTML = data.snippets.map(s => `
+            <div class="bg-pink-900 p-3 rounded-lg border-l-4 border-pink-400 text-gray-100 font-mono text-sm">${s.text}</div>
+        `).join("");
+    } else {
+        snippetsListEl.innerHTML = "<p class='text-gray-500'>No matching snippets detected.</p>";
+    }
+
+    // 4. Suggestions
+    const suggestionsListEl = document.getElementById("suggestionsList");
+    if (data.suggestions && data.suggestions.length) {
+        suggestionsListEl.innerHTML = data.suggestions.map(s => `<li>${s}</li>`).join('');
+    } else {
+        suggestionsListEl.innerHTML = "<li>No suggestions available.</li>";
+    }
+
+    // 5. DOUGHNUT CHART (AI vs Human) - FIX for visibility issue
+    const ctx = document.getElementById('donutChart');
+    const aiScore = parseFloat(data.ai_score) || 0;
+    const humanScore = parseFloat(data.human_score) || (100 - aiScore);
+    
+    if (ctx && typeof Chart !== 'undefined') {
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['AI-generated', 'Human-written'],
+                datasets: [{
+                    data: [aiScore, humanScore],
+                    backgroundColor: ['#f87171', '#10b981'], // Red-400 and Green-500
+                    borderColor: '#1f2937', 
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "70%",
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + Math.round(context.formattedValue) + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // 6. Button Actions
+    document.getElementById("downloadReport").onclick = () => {
+        // Simple print function for report download
+        const popup = window.open("");
+        // ... (omitted print-friendly styles for brevity) ...
+        popup.document.write(`
+            <html><body>${document.querySelector('.max-w-6xl').outerHTML}</body></html>
+        `);
+        popup.print();
+    };
+
+    // Clean up session data after successful rendering
+    sessionStorage.removeItem("scanResult"); 
+</script>
+
+{% endblock %}

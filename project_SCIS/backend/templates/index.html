@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="bg-gray-800 shadow-xl rounded-xl p-8 mb-10 border-l-4 border-indigo-600">
+    <h2 class="text-3xl font-bold mb-4 text-indigo-400 flex items-center gap-3">
+        <i class="fas fa-info-circle"></i> Smart Content Integrity System
+    </h2>
+    <p class="text-gray-400 mb-4">
+        The Smart Content Integrity System is an AI-driven plagiarism detection platform that checks the originality of textual content, PDF documents, and source code. Using Natural Language Processing (NLP), Machine Learning, and advanced web integration, the system identifies copied, paraphrased, or AI-generated material with high accuracy. The system implements strong algorithms such as TF-IDF, Cosine Similarity, and structural code analysis using external APIs: Google Search, Gemini, and Hugging Face. It checks for content on the web, detects AI-written text, and makes meaningful rephrasing recommendations. With a modern and user-friendly interface, the system helps students, educators, developers, and researchers ensure the authenticity of their work across a range of formats.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-gray-300">
+        <div class="flex items-center gap-2"><i class="fas fa-search text-indigo-500"></i> TEXT: Plagiarism & AI detection.</div>
+        <div class="flex items-center gap-2"><i class="fas fa-layer-group text-green-500"></i> PDF: Multi-document comparison.</div>
+        <div class="flex items-center gap-2"><i class="fas fa-fingerprint text-yellow-500"></i> CODE: Source tracing & similarity.</div>
+    </div>
+</div>
+
+<h2 class="text-3xl font-bold mb-8 text-gray-100">Select a Module</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+    <a href="/text_check.html" class="block bg-gray-800 p-10 rounded-xl shadow-2xl border-t-4 border-indigo-600 transform hover:-translate-y-1 hover:shadow-indigo-900 transition">
+        <h3 class="text-xl font-semibold mb-3 text-indigo-400">Text Similarity Checker</h3>
+        <p class="text-gray-400">Check text for plagiarism, AI-generated content, and web similarity.</p>
+    </a>
+
+    <a href="/pdf_compare.html" class="block bg-gray-800 p-10 rounded-xl shadow-2xl border-t-4 border-green-600 transform hover:-translate-y-1 hover:shadow-green-900 transition">
+        <h3 class="text-xl font-semibold mb-3 text-green-400">PDF Comparison</h3>
+        <p class="text-gray-400">Compare multiple PDFs with detailed similarity reports and highlights.</p>
+    </a>
+
+    <a href="/code_check.html" class="block bg-gray-800 p-10 rounded-xl shadow-2xl border-t-4 border-yellow-600 transform hover:-translate-y-1 hover:shadow-yellow-900 transition">
+        <h3 class="text-xl font-semibold mb-3 text-yellow-400">Code Similarity Checker</h3>
+        <p class="text-gray-400">Detect copied code snippets and GitHub sources for programming files.</p>
+    </a>
+
+</div>
+
+{% endblock %}

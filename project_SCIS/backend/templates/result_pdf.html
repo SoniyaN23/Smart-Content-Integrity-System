@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PDF Comparison Result</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #021640;
+
+            color: #111827;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: #021640;
+
+            border-right: 1px solid #e5e7eb;
+            padding: 18px 14px;
+        }
+
+        .sidebar h2 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #e9ecf1;
+        }
+
+        .file-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .file-item {
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 6px;
+            background: #021640;
+
+        }
+
+        .file-item.active {
+            background: #e0ecff;
+            border-left: 4px solid #1956ff;
+        }
+
+        .file-name {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* Main report panel */
+        .main {
+            padding: 28px 38px;
+        }
+
+        .main h1 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .file-header {
+            margin-top: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #e4e6ea;
+        }
+
+        .score-box {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 26px 28px;
+            margin-top: 18px;
+            margin-bottom: 18px;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
+        }
+
+        .score-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+
+        .section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .source-item {
+            font-size: 13px;
+            margin-bottom: 4px;
+            display: block;
+            word-break: break-all;
+        }
+
+        .match-text {
+            font-size: 13px;
+            margin-bottom: 8px;
+            background: #fff3f3;
+            border-radius: 6px;
+            padding: 6px 9px;
+            border: 1px solid #ffcece;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 14px;
+            cursor: pointer;
+            border: 1px solid #cbd5e1;
+            background: white;
+        }
+
+        .btn-primary {
+            background: #1956ff;
+            color: white;
+            border-color: #1956ff;
+        }
+
+        .btn-primary:hover {
+            background: #1347d8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2>Compared PDFs</h2>
+        <ul id="fileList" class="file-list"></ul>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+        <h1>PDF Comparison Result</h1>
+        <div id="reportArea"></div>
+    </main>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("pdf_result") || "{}");
+let results = data.results || [];
+let current = 0;
+
+const listEl = document.getElementById("fileList");
+const reportEl = document.getElementById("reportArea");
+
+function renderSidebar() {
+    listEl.innerHTML = "";
+    results.forEach((item, i) => {
+        let li = document.createElement("li");
+        li.className = "file-item" + (i === 0 ? " active" : "");
+        li.innerHTML = `<div class='file-name'>${item.filename}</div>`;
+        li.addEventListener("click", () => {
+            document.querySelectorAll(".file-item").forEach(e => e.classList.remove("active"));
+            li.classList.add("active");
+            renderMain(i);
+        });
+        listEl.appendChild(li);
+    });
+}
+
+function renderMain(i) {
+    let doc = results[i];
+    reportEl.innerHTML = `
+        <div class="file-header">File: <b>${doc.filename}</b></div>
+
+        <div class="score-box">
+            Similarity Score:
+            <span class="score-value">${doc.similarity}%</span>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Matching Web Sources</div>
+            ${
+                !doc.sources || doc.sources.length === 0
+                ? "<div style='color:#6b7280;font-size:13px;'>No matching web sources detected.</div>"
+                : doc.sources.map(e => `<a class="source-item" href="${e}" target="_blank">${e}</a>`).join("")
+            }
+        </div>
+
+        <div class="section">
+            <div class="section-title">Matched Sentences (highlighted copied text)</div>
+            ${
+                !doc.matches || doc.matches.length === 0
+                ? "<div style='color:#6b7280;font-size:13px;'>No matching sentences detected.</div>"
+                : doc.matches.map(e => `<div class="match-text">${e}</div>`).join("")
+            }
+        </div>
+
+        <div class="button-row">
+            <button class="btn btn-primary" onclick="window.open('/api/download_pdf_report', '_blank')">⬇ Download PDF Report</button>
+            <button class="btn" onclick="window.location.href='/pdf_compare.html'">← New Comparison</button>
+        </div>
+    `;
+}
+
+// Initialize page
+if (results.length > 0) {
+    renderSidebar();
+    renderMain(0);
+} else {
+    reportEl.innerHTML = "<p>No data found. Run a PDF comparison first.</p>";
+}
+</script>
+</body>
+
+</html>
