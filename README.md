@@ -69,7 +69,7 @@ Smart-Content-Integrity-System/
 └── .gitignore
 🚀 Installation
 Clone the repository
-git clone https://github.com/your-username/smart-content-integrity-system.git
+git clone
 Navigate to the project
 cd smart-content-integrity-system
 Create a virtual environment
